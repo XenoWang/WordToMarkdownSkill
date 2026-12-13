@@ -4,11 +4,15 @@
 
 沿用 [运行方式](operations.md) 的路径变量。以下示例以重新编排后的 `final` 为准。直接回验首次快照时，两个命令中的 `final` 都替换为 `capture`。先生成队列，读取和回验后再汇总。
 
-```powershell
-& $py -B -X utf8 $entry review "$job\final" --out "$job\review" --shallow 6500 --deep 4200 --overlap 240 --threshold 0.96
-& $py -B -X utf8 $entry packet "$job\review" --index 1
-& $py -B -X utf8 $entry report "$job\final" --queue "$job\review" --answers "$job\answers" --out "$job\report"
+Windows 命令提示符使用下列参数。支持直接执行程序的宿主可将路径变量展开，以参数列表调用 Python。
+
+```bat
+"%py%" -B -X utf8 "%entry%" review "%job%\final" --out "%job%\review" --shallow 6500 --deep 4200 --overlap 240 --threshold 0.96
+"%py%" -B -X utf8 "%entry%" packet "%job%\review" --index 1
+"%py%" -B -X utf8 "%entry%" report "%job%\final" --queue "%job%\review" --answers "%job%\answers" --out "%job%\report"
 ```
+
+POSIX shell 示例如下。
 
 ```sh
 "$py" -B -X utf8 "$entry" review "$job/final" --out "$job/review"
@@ -40,4 +44,4 @@
 
 ## 处理升级与变更
 
-有升级项时，以相同转换快照生成新队列，给 review 加 `--promote "$job\report\summary.json"`。从旧回执中仅挑选新队列仍含同一 packet 的记录，重新核对其他片段。在新目录重新汇总。输入、编排或正文发生变化时重新生成所需快照和队列。每次以最新 report 的 verification.md、summary.json 和 results.jsonl 报告实际状态，其中每片保留来源、结论及证据。
+有升级项时，以相同转换快照生成新队列，向 `review` 传入上一轮汇总路径。CMD 使用 `--promote "%job%\report\summary.json"`，POSIX shell 使用 `--promote "$job/report/summary.json"`。从旧回执中仅挑选新队列仍含同一 packet 的记录，重新核对其他片段。在新目录重新汇总。输入、编排或正文发生变化时重新生成所需快照和队列。每次以最新 report 的 verification.md、summary.json 和 results.jsonl 报告实际状态，其中每片保留来源、结论及证据。

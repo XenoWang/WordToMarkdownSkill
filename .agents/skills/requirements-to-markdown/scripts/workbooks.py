@@ -157,10 +157,7 @@ def workbook(cap, data, label, legacy=False):
             with tempfile.TemporaryDirectory() as temp:
                 path = Path(temp) / "snapshot.xlsx"
                 path.write_bytes(data)
-                cap.office_preview("excel", path)
-                for record in cap.info.get("office", []):
-                    if record.get("workbook") == "snapshot.xlsx":
-                        record["workbook"] = label
+                cap.office_preview("excel", path, source_label=label)
 
 
 def embedded(cap, data, label):

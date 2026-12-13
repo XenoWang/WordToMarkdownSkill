@@ -97,16 +97,16 @@ def parts(archive: ZipFile):
 def local_tool(action, source, target=None, *, timeout=None):
     if os.name != "nt":
         raise OSError("需要本机 Windows 工具")
-    if action == "word":
-        args = [sys.executable, "-B", "-X", "utf8", str(Path(__file__).with_name("word_office.py")),
-                str(source.resolve()), str(target.resolve())]
-    else:
-        engine = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
-        script = Path(__file__).with_name("local-office.ps1")
-        args = [str(engine), "-NoProfile", "-NonInteractive", "-File", str(script),
-                "-Action", action, "-Source", str(source.resolve())]
-        if target:
-            args += ["-Target", str(target.resolve())]
+    script = "word_office.py" if action == "word" else "windows_tools.py"
+    worker = [sys.executable, "-B", "-X", "utf8", str(Path(__file__).with_name(script))]
+    args = worker.copy()
+    if action != "word":
+        args.append(action)
+    args.append(str(source.resolve()))
+    if action in ("word", "legacy"):
+        if target is None:
+            raise ValueError(f"{action} 缺少输出位置")
+        args.append(str(target.resolve()))
     if timeout is None:
         timeout = 60 if action == "ocr" else 180
     try:
@@ -118,7 +118,7 @@ def local_tool(action, source, target=None, *, timeout=None):
         if action == "word":
             # The COM server may still hold the staging copy after its client exits.
             try:
-                subprocess.run(args[:5] + ["--close-copy", str(source.resolve())],
+                subprocess.run(worker + ["--close-copy", str(source.resolve())],
                                capture_output=True, timeout=30, creationflags=subprocess.CREATE_NO_WINDOW)
             except (OSError, subprocess.TimeoutExpired):
                 last += " · 临时副本关闭状态待核"
@@ -194,9 +194,10 @@ class Capture:
                 block["ocr_issue"] = str(exc)[:200]
         return block
 
-    def office_preview(self, action, path):
+    def office_preview(self, action, path, *, source_label=None):
+        origin = source_label or path.name
         if not self.options["office"]:
-            self.issue(path.name, "本批关闭 Office 版面核对")
+            self.issue(origin, "本批关闭 Office 版面核对")
             return
         with tempfile.TemporaryDirectory(prefix="requirements-office-", ignore_cleanup_errors=True) as folder:
             preview = Path(folder) / "render.pdf"
@@ -213,9 +214,10 @@ class Capture:
                     info = local_tool(action, copy, preview, timeout=budget)
                     info["timeout_seconds"] = budget
                 else:
-                    info = local_tool(action, path, preview)
+                    info = local_tool(action, path)
+                    info["workbook"] = origin
                 if info.get("issue"):
-                    self.issue(path.name, info["issue"])
+                    self.issue(origin, info["issue"])
                 if preview.is_file():
                     info["render"] = self.asset(preview.read_bytes(), ".pdf")
                     info["views"] = {}
@@ -225,6 +227,6 @@ class Capture:
                             info["views"][label] = self.asset(file.read_bytes(), ".pdf")
                 self.info.setdefault("office", []).append(info)
             except (OSError, ValueError, subprocess.SubprocessError) as exc:
-                self.issue(path.name, exc)
+                self.issue(origin, exc)
         if Path(folder).exists():
-            self.issue(path.name, f"Office 临时目录尚未释放 {folder}")
+            self.issue(origin, f"Office 临时目录尚未释放 {folder}")

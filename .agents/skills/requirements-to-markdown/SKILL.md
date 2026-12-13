@@ -11,7 +11,7 @@ description: 将长篇 Word DOCX、文字或扫描 PDF 里的 PRD、FS 和同批
 
 以当前加载的完整技能目录为根目录，按宿主提供的资源路径定位 [转换入口](scripts/convert.py) 和 [依赖清单](requirements.txt)。在 Qoder、DeepSeek Harness 或其他宿主中首次使用、搬迁目录或工具受限时，先读 [宿主适配](references/harness.md)。所有宿主使用同样的命令、快照和回执格式。
 
-使用 Python 3.11+，优先使用用户指定或工作区已配置的解释器。先按 [运行方式](references/operations.md) 确定路径，在该解释器中运行 `doctor`，按本次任务检查所需库。Word 版面和 Excel 桌面核对依赖 Windows 本机 Office。文档解析、Office、浏览器、视觉输入和子 Agent 权限分别按实际能力判断。
+使用 Python 3.11+，优先使用用户指定或工作区已配置的解释器。按 [运行方式](references/operations.md) 确定路径，直接调用解释器运行 `doctor`，检查本次所需库。Windows 也可使用 CMD。Word 版面和 Excel 桌面核对依赖已获准使用的本机 Office。文档解析、Office、浏览器、视觉输入和子 Agent 权限分别按实际能力判断。
 
 ## 转换与交付
 

@@ -4,18 +4,21 @@
 
 从 [宿主适配](harness.md) 确定完整技能目录。把下面的变量换为当前任务的绝对路径，`skillRoot` 为完整技能目录，`workspace` 为用户的工作区，`inputRoot` 为原件或目录，`job` 为本次输出父目录。输出子目录由脚本新建。用新目录发布下一版，避免覆盖人工修改或并发任务。
 
-以下 PowerShell 示例从任意工作目录运行。已有指定的 Python 时直接用其绝对路径作为 `$py`。先检查环境，再执行转换。两个平台的 `compose` 命令都只在备好编排文件后执行。
+Windows 宿主优先直接启动 Python 可执行文件，并逐个传入脚本路径和参数。若宿主提供命令提示符，可以用下面的 CMD 示例。示例从项目根运行，原件目录和本次输出目录需按实际任务替换。独立安装时将 `skillRoot` 换成宿主提供的完整技能目录。已有指定解释器时直接指定 `py`。仅在需要重新编排且备好编排文件时执行 `compose`。
 
-```powershell
-$entry = Join-Path $skillRoot 'scripts\convert.py'
-$projectPython = Join-Path $workspace '.venv\Scripts\python.exe'
-$py = if (Test-Path -LiteralPath $projectPython -PathType Leaf) { $projectPython } else { (Get-Command python -CommandType Application -ErrorAction Stop).Source }
-& $py -B -X utf8 $entry doctor
-& $py -B -X utf8 $entry convert $inputRoot --out "$job\capture"
-& $py -B -X utf8 $entry compose "$job\capture" --config "$job\decisions.json" --out "$job\final"
+```bat
+set "skillRoot=%CD%\.agents\skills\requirements-to-markdown"
+set "py=%CD%\.venv\Scripts\python.exe"
+if not exist "%py%" set "py=python"
+set "entry=%skillRoot%\scripts\convert.py"
+set "inputRoot=%CD%\input"
+set "job=%CD%\outputs\job"
+"%py%" -B -X utf8 "%entry%" doctor
+"%py%" -B -X utf8 "%entry%" convert "%inputRoot%" --out "%job%\capture"
+"%py%" -B -X utf8 "%entry%" compose "%job%\capture" --config "%job%\decisions.json" --out "%job%\final"
 ```
 
-在 macOS、Linux 或容器的 POSIX shell 中可用同一套参数。仅在需要编排且已经备好编排文件时运行 `compose`。
+在 macOS、Linux 或容器的 POSIX shell 中，先设置实际的 `workspace`、`skillRoot`、`inputRoot` 和 `job`，再用同一套参数。
 
 ```sh
 entry="$skillRoot/scripts/convert.py"
@@ -28,9 +31,9 @@ fi
 "$py" -B -X utf8 "$entry" compose "$job/capture" --config "$job/decisions.json" --out "$job/final"
 ```
 
-- 先读取 `doctor` 返回的 JSON，核对 `python_supported`、`installed` 与 [requirements.txt](../requirements.txt) 的版本要求。按所需输入检查 `missing` 中的 `docx_xlsx` 和 `pdf`，再检查对应的 `ole`、`ocr`、`word_com`。只有传入自定义分词表时才需要 `tokenizers`。`doctor` 列出已注册的发行包，Office 实际调用、图像识别效果和宿主权限按本次执行结果记录。
+- 先读取 `doctor` 返回的 JSON，核对 `python_supported`、`installed` 与 [requirements.txt](../requirements.txt) 的版本要求。按所需输入检查 `missing` 中的 `docx_xlsx` 和 `pdf`，再检查对应的 `ole`、`ocr`、`word_com`、`excel_com` 和 `windows_ocr`。只有传入自定义分词表时才需要 `tokenizers`。`doctor` 列出已注册的发行包，Office 实际调用、图像识别效果和宿主权限按本次执行结果记录。
 - 迁移时复制完整技能包，并在目标机器复用可用的 Python 3.11+ 环境。依赖确实缺失时，使用已获准的内部包源或离线轮子在目标环境安装。安装前确认当前授权范围。脚本本身只访问本地文件，所需的联网 Agent 和浏览器由 harness 提供。
-- 默认用本机 Word 导出带标记的版面及各区域统计，存在审阅记录时再导出原始状态和无标记视图。Excel 读取工作表范围，抽取首尾行的显示值供核对。OCR 优先使用随 RapidOCR 安装的本机模型，记录识别文字、位置和置信度。模型不可用时回退到 Windows OCR 语言包。人工复核须按原图同时检查文字、数字和符号。原始公式和缓存取自工作簿内的 XML。对旧版内嵌 Excel 兼容转换的读数单独注明。独立旧版 Word `.doc` 记录为不支持。仅处理指定文件或目录第一层。
+- Windows 上的 Office 辅助进程直接用 Python 和 pywin32 调用本机 Office。Word 导出版面及区域统计，存在审阅记录时另存原始状态、无标记和所有标记视图。Excel 读取工作表范围，抽取首尾行的显示值供核对。OCR 优先使用随 RapidOCR 安装的本机模型，记录识别文字、位置和置信度。模型不可用时，Windows 上通过 PyWinRT 调用系统 OCR。缺少组件或语言包时保留预览，明确列出待核内容。人工复核须按原图同时检查文字、数字和符号。原始公式和缓存取自工作簿内的 XML。对旧版内嵌 Excel 兼容转换的读数单独注明。独立旧版 Word `.doc` 记录为不支持。仅处理指定文件或目录第一层。
 - 执行环境禁止桌面 Office 或 OCR 时可用 `--no-office`、`--no-ocr` 并记录缺口。扫描与混合页须结合原图复核。遇到 Office 调用失败、不可读附件或 OCR 受限，查看来源清单和图片，保留实际问题及其影响。
 - `sources.jsonl` 保存原始块，`documents.json` 记录文件哈希、各区库存、工作表及图像。编排后在 `blocks.jsonl` 查找块 ID、位置、段落层级及原始值。在 `manifest.json` 按 ID 查正文与反向引用。通过宿主文件搜索、`rg -F` 或 Python 逐行查找 ID 或标题，分段读取大表。不要把整份 JSONL 放进模型上下文。
 - 无需人工补充时直接回验首次快照。重新编排时以原快照的 `config.json` 为起点，保留 `source_hashes`，另存 UTF-8 JSON 到快照外。更换原件后重新清点源 ID。文件名、日期或编号接近只能作为检索线索。

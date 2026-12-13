@@ -25,6 +25,12 @@ def runtime_info():
     }
     if sys.platform == "win32":
         packages["word_com"] = ["pywin32"]
+        packages["excel_com"] = ["pywin32"]
+        packages["windows_ocr"] = [
+            "winrt-Windows.Foundation", "winrt-Windows.Foundation.Collections",
+            "winrt-Windows.Globalization", "winrt-Windows.Graphics.Imaging",
+            "winrt-Windows.Media.Ocr", "winrt-Windows.Storage", "winrt-Windows.Storage.Streams",
+        ]
     versions = {}
     missing = {}
     for feature, names in packages.items():

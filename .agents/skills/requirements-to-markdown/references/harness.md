@@ -13,6 +13,8 @@
 
 若加载的是独立包，直接使用包内资源。若加载的是项目转接入口，先读取它指向的主文件。脚本目录和输入目录分别定位。宿主在远端或容器运行时，检查那一侧的 Python、可访问文件和可用工具。
 
+从源码生成安装包时，在项目根目录运行 `python tools/build_skill.py`。构建只依赖 Python 标准库，输出为本地的 `dist/requirements-to-markdown.zip`。项目入口可直接使用源码。发布到支持上传的客户端时选择这个 ZIP。
+
 通过 Qoder SDK 接入时，调用方需在已授权的设置来源中包含 `project` 才能发现项目技能。检查工具可用性和技能列表时，沿用当前宿主的信任与权限设置。[Qoder SDK 技能说明](https://docs.qoder.com/cli/sdk/skills)
 
 ## 用当前宿主的能力完成工作
