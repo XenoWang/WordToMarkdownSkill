@@ -1,0 +1,35 @@
+# 此工作区也存放文档原件、转换结果和本机运行环境。
+# 仅发布下面列出的源码、测试、说明及经过检查的技能安装包。
+# 新增发布目录时，请在这里显式列出。AI_Skills/、.venv/、.env 和本地设置默认留在本机。
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/LICENSE
+!/LICENSE.md
+!/需求文档转Markdown设计方案.md
+
+# 共享技能
+!/.agents/
+!/.agents/skills/
+!/.agents/skills/requirements-to-markdown/
+!/.agents/skills/requirements-to-markdown/SKILL.md
+!/.agents/skills/requirements-to-markdown/requirements.txt
+!/.agents/skills/requirements-to-markdown/references/
+!/.agents/skills/requirements-to-markdown/references/*.md
+!/.agents/skills/requirements-to-markdown/scripts/
+!/.agents/skills/requirements-to-markdown/scripts/*.py
+!/.agents/skills/requirements-to-markdown/scripts/*.ps1
+
+# Qoder 项目入口
+!/.qoder/
+!/.qoder/skills/
+!/.qoder/skills/requirements-to-markdown/
+!/.qoder/skills/requirements-to-markdown/SKILL.md
+
+# 只发布验收代码。原件、回执和快照保存在本地 AI_Skills/ 下。
+!/tests/
+!/tests/test_*.py
+
+# 此包也用于搬迁与兼容性验收。更新时核对包内文件与技能源码一致。
+!/requirements-to-markdown.zip
