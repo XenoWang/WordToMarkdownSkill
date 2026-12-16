@@ -140,6 +140,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="PRD、FS 转换与 Agent 回验")
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("doctor", help="查看当前 Python、技能路径和本地依赖")
+    trace = sub.add_parser("revisions", help="按人工更新记录追踪多工作表变化")
+    trace.add_argument("input", type=Path, help="xlsx、xlsm 或本命令已有的输出目录")
+    trace.add_argument("--out", required=True, type=Path, help="新的报告目录")
+    trace.add_argument("--log-sheet", help="指定更新记录表")
+    trace.add_argument("--sheet", help="聚焦指定业务表，保留同一动作的其他候选")
+    trace.add_argument("--from-version", help="开始版本，不含本次发布")
+    trace.add_argument("--to-version", help="截止版本，含本次发布")
+    trace.add_argument("--previous", type=Path, help="同一业务文档的旧工作簿或修订快照目录")
+    trace.add_argument("--packet-bytes", type=int, default=8192, help="单份疑点材料的 UTF-8 字节上限")
     packet = sub.add_parser("packet", help="只取出一个已核对的回验包")
     packet.add_argument("queue", type=Path, help="review 生成的队列目录")
     packet.add_argument("--index", required=True, type=int, help="清单中的序号，从 1 开始")
@@ -172,7 +181,10 @@ def main(argv=None):
         payload = packet_at(args.queue, args.index)
         sys.stdout.buffer.write((encode(payload) + "\n").encode("utf-8"))
         return
-    if args.action in ("convert", "compose"):
+    if args.action == "revisions":
+        from excel_revisions import trace_workbook
+        result = trace_workbook(args)
+    elif args.action in ("convert", "compose"):
         result = produce(args)
     elif args.action == "review":
         promote = set(read_json(args.promote)["promote"]) if args.promote else set()

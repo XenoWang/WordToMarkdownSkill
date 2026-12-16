@@ -1,6 +1,6 @@
 ---
 name: requirements-to-markdown
-description: 将长篇 Word DOCX、文字或扫描 PDF 里的 PRD、FS 和同批 Excel 转成按章节及工作项可读的 Markdown。适用于追踪数据口径、Word 修订和批注、Figma 原型引用、按模块与 token 重叠切片并由独立 Agent 深浅回验。也可单独回验此 skill 生成的快照。
+description: 将长篇 Word DOCX、文字或扫描 PDF 里的 PRD、FS 和同批 Excel 转成按章节及工作项可读的 Markdown。适用于追踪数据口径、Excel 跨表更新记录、Word 修订和批注、Figma 原型引用、按模块与 token 重叠切片并由独立 Agent 深浅回验。也可单独回验此 skill 生成的快照。
 ---
 
 # 需求文档转 Markdown
@@ -12,6 +12,8 @@ description: 将长篇 Word DOCX、文字或扫描 PDF 里的 PRD、FS 和同批
 以当前加载的完整技能目录为根目录，按宿主提供的资源路径定位 [转换入口](scripts/convert.py) 和 [依赖清单](requirements.txt)。在 Qoder、DeepSeek Harness 或其他宿主中首次使用、搬迁目录或工具受限时，先读 [宿主适配](references/harness.md)。所有宿主使用同样的命令、快照和回执格式。
 
 使用 Python 3.11+，优先使用用户指定或工作区已配置的解释器。按 [运行方式](references/operations.md) 确定路径，直接调用解释器运行 `doctor`，检查本次所需库。Windows 也可使用 CMD。Word 版面和 Excel 桌面核对依赖已获准使用的本机 Office。文档解析、Office、浏览器、视觉输入和子 Agent 权限分别按实际能力判断。
+
+仅在用户要求追踪 Excel 更新记录、按版本查看多表修订或核对两版口径时，按[跨表修订](references/excel-revisions.md)使用独立的 `revisions` 入口。先读报告目录，仅按需取证。不要用当前值推断旧值。单独追查修订时无需运行下方的整批转换流程。
 
 ## 转换与交付
 

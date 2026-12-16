@@ -127,6 +127,8 @@ def worksheet(cap, archive, part, label, sheet, strings, formats, epoch, legacy)
         cap.add(where, " | ".join(columns), "row", cells=columns, header=header,
                 group=group, row=row_count, values=cells, risk=risk)
     cap.info["inventory"][group] = {"rows": row_count, "state": state, "merges": merges}
+    if cap.options.get("revisions"):
+        cap.info["inventory"][group]["hidden_columns"] = hidden
 
 
 def workbook(cap, data, label, legacy=False):
@@ -141,7 +143,11 @@ def workbook(cap, data, label, legacy=False):
         if "xl/sharedStrings.xml" in names:
             strings = [string_text(s) for s in xml(archive.read("xl/sharedStrings.xml")).findall("{*}si")]
         formats = number_formats(archive, names)
-        for sheet in book.findall("{*}sheets/{*}sheet"):
+        sheets = book.findall("{*}sheets/{*}sheet")
+        if cap.options.get("revisions"):
+            cap.info["sheets"] = [s.get("name") for s in sheets]
+            cap.info["revision_parts"] = sorted(n for n in names if n.startswith("xl/revisions/"))
+        for sheet in sheets:
             try:
                 target = targets[attr(sheet, "id")]
                 part = target.lstrip("/") if target.startswith("/") else "xl/" + target
@@ -151,6 +157,8 @@ def workbook(cap, data, label, legacy=False):
                 worksheet(cap, archive, part, label, sheet, strings, formats, epoch, legacy)
             except Exception as error:
                 cap.issue(label + "/" + sheet.get("name", ""), error)
+        if cap.options.get("revisions"):
+            return  # Keep the original stored values. Never launch a desktop preview.
         if "xl/connections.xml" in names or "xl/vbaProject.bin" in names:
             cap.issue(label, "含外部连接或宏，仅静态读取文件内保存值")
         elif not legacy:

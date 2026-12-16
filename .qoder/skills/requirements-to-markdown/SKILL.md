@@ -1,6 +1,6 @@
 ---
 name: requirements-to-markdown
-description: 将长篇 Word DOCX、PDF、扫描页中的 PRD 和 FS 转为章节与工作项 Markdown。支持同批 Excel、修订批注、数据口径引用、Figma 和分片独立回验。
+description: 将长篇 Word DOCX、PDF、扫描页中的 PRD 和 FS 转为章节与工作项 Markdown。支持同批 Excel、跨表更新记录追踪、修订批注、数据口径引用、Figma 和分片独立回验。
 ---
 
 # 需求文档转 Markdown
