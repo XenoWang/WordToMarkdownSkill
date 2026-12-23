@@ -13,6 +13,7 @@ DESTINATION = PROJECT / "dist" / (SKILL.name + ".zip")
 FILES = (
     "SKILL.md",
     "requirements.txt",
+    "references/LICENSE.md",
     "references/excel-revisions.md",
     "references/harness.md",
     "references/operations.md",

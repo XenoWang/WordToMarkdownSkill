@@ -270,3 +270,7 @@ job="$PWD/outputs/orders-v1"
 ## 构建独立安装包
 
 在仓库根目录运行 `python tools/build_skill.py`，生成 `dist/requirements-to-markdown.zip`。构建只依赖 Python 标准库，Git 忽略发布产物。支持导入的客户端可以直接选择 ZIP，手工部署时复制完整的 `requirements-to-markdown/` 目录，在目标环境将 `reqSkill` 指向该目录，再按上文安装依赖并运行 `doctor`。[宿主适配说明](.agents/skills/requirements-to-markdown/references/harness.md)
+
+## 许可证
+
+本项目原创代码和文档采用 [MITNC-1.0（MIT + NO CLAUDE）](LICENSE)。独立安装包内的许可全文见 `references/LICENSE.md`。第三方依赖和待转换文档的权利归各自权利人所有。
